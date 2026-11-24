@@ -34,6 +34,7 @@ from .agents.repl_client import Jak3ReplClient
 from . import Jak3World
 from .options import CompletionCondition
 from .items import item_table, ITEM_ID_FILLER_START, ITEM_ID_FILLER_END, TRAP_ID_START, TRAP_ID_END, SECRET_ID_START, SECRET_ID_END
+from .locs.mission_locations import main_mission_table, side_mission_table
 
 # Load Universal Tracker
 tracker_loaded: bool = False
@@ -174,6 +175,9 @@ class Jak3Context(CommonContext):
             completion_type = slot_data["jak_3_completion_condition"]
             specific_mission_value = slot_data.get("specific_mission_for_completion", 71)
             mission_count_value = slot_data.get("number_of_missions_for_completion", 60)
+            self.goal_type = completion_type
+            self.goal_mission_count = mission_count_value
+            self.goal_specific_mission = specific_mission_value
             self.memr.checks_per_mission = slot_data["checks_per_mission"]
             self.memr.location_check_mode = slot_data.get("location_check_mode", 1)
             self.memr.orb_bundle_count = slot_data.get("orb_bundle_count", 600)
@@ -214,6 +218,12 @@ class Jak3Context(CommonContext):
             # This allows us to "remember" the user's choice.
             self.on_deathlink_toggle()
 
+            # Check the goal right away, in case it was already reached in an earlier session.
+            self.check_mission_goal()
+
+        if cmd == "RoomUpdate" and "checked_locations" in args:
+            self.check_mission_goal()
+
         if cmd == "ReceivedItems":
             if not self.repl.received_initial_items and not self.repl.processed_initial_items:
                 self.repl.received_initial_items = True
@@ -236,6 +246,22 @@ class Jak3Context(CommonContext):
                 scouts.append((secret_id, item_name, player_name))
             if scouts:
                 create_task_log_exception(self.repl.setup_secret_scouts(scouts))
+
+    def check_mission_goal(self):
+        # The game's own mission counter resets every time the game restarts, so count completed missions
+        # from the server's checked locations instead (they persist across sessions).
+        # Mission location IDs are mission_id * 100 + check number; medals/secrets/orbs start at 50000.
+        if self.finished_game or not hasattr(self, "goal_type"):
+            return
+        completed = {loc // 100 for loc in self.checked_locations
+                     if loc < 50000 and (loc // 100 in main_mission_table or loc // 100 in side_mission_table)}
+        if self.goal_type == CompletionCondition.option_complete_number_of_missions:
+            done = len(completed) >= self.goal_mission_count
+        else:
+            done = self.goal_specific_mission in completed
+        if done:
+            create_task_log_exception(self.send_msgs([{"cmd": "StatusUpdate", "status": ClientStatus.CLIENT_GOAL}]))
+            self.finished_game = True
 
     async def json_to_game_text(self, args: dict):
         if "type" in args and args["type"] in {"ItemSend"}:
