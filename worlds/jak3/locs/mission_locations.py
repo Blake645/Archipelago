@@ -244,8 +244,7 @@ main_mission_table = {
                         items_granted=["Beam Generator"]),
     43: Jak3MissionData(mission_id=43, task_id=53, name="Destroy metal-pedes in nest",
                         rule=lambda state, player:
-                        spargus_to_nest(state, player)
-                        and state.has("War Amulet #1", player),
+                        spargus_to_nest(state, player),
                         items_granted=["Light Eco Crystal #3"]),
     44: Jak3MissionData(mission_id=44, task_id=54, name="Chase down metal head beasts",
                         rule=lambda state, player:
