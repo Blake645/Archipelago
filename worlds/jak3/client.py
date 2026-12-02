@@ -202,7 +202,8 @@ class Jak3Context(CommonContext):
                     slot_data.get("burning_bush_cost_other", 12),
                     slot_data.get("minigame_medal_checks", 0),
                     slot_data.get("orbsanity", 0),
-                    slot_data.get("orbs_per_bundle", 20)))
+                    slot_data.get("orbs_per_bundle", 20),
+                    slot_data.get("randomize_daxter", 0)))
 
             # Scout the secrets' AP locations so the secrets menu can show what each one sends.
             # create_as_hint 0 = just look, don't create hints for anyone.

@@ -59,6 +59,16 @@ assert max(orb_bundle_size_to_id.values()) not in range(ITEM_ID_KEY_START, SECRE
     "Orbsanity item IDs collide with an existing item ID range."
 )
 
+# Optional items (only placed in the pool when their option is enabled).
+DAXTER_ID = 125  # randomize_daxter
+
+assert DAXTER_ID not in orb_bundle_size_to_id.values(), (
+    "DAXTER_ID collides with an orbsanity item ID."
+)
+assert DAXTER_ID not in range(ITEM_ID_KEY_START, SECRET_ID_END + 1), (
+    "DAXTER_ID collides with an existing item ID range."
+)
+
 item_table = {
     # ========== KEY/PROGRESSION ITEMS (IDs 1-55) ==========
 
@@ -205,4 +215,8 @@ item_table = {
         orb_bundle_size_to_id[size]: Jak3ItemData(item_id=orb_bundle_size_to_id[size], name=name, symbol="orb-bundle")
         for size, name in orb_item_table.items()
     },
+
+    # ========== OPTIONAL ITEMS ==========
+    # Only added to the pool when randomize_daxter is enabled.
+    DAXTER_ID: Jak3ItemData(item_id=DAXTER_ID, name="Daxter", symbol="sidekick"),
 }

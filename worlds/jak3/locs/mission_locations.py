@@ -68,7 +68,7 @@ class Jak3SecretData:
 main_mission_table = {
     # Act 1
     1: Jak3MissionData(mission_id=1, task_id=10, name="Complete arena training course",
-                       items_granted=["Scatter Gun"]),
+                       items_granted=["Scatter Gun", "Daxter"]),
     2: Jak3MissionData(mission_id=2, task_id=11, name="Earn 1st war amulet",
                        items_granted=["Dark Jak", "Blaster", "War Amulet #1", "Gate Pass to Spargus"]),
     3: Jak3MissionData(mission_id=3, task_id=12, name="Catch kanga-rats"),
@@ -95,7 +95,7 @@ main_mission_table = {
                         items_granted=["Wave Concussor", "War Amulet #2", "Beam Reflexor"]),
     11: Jak3MissionData(mission_id=11, task_id=20, name="Corral wild leapers",
                         rule=lambda state, player:
-                        state.has_all(("Gate Pass to Spargus", "Sand Shark"), player),
+                        state.has_all(("Gate Pass to Spargus", "Sand Shark", "Daxter"), player),
                         items_granted=["Dune Hopper"]),
     12: Jak3MissionData(mission_id=12, task_id=21, name="Rescue wastelanders",
                         rule=lambda state, player:
@@ -120,12 +120,13 @@ main_mission_table = {
     17: Jak3MissionData(mission_id=17, task_id=26, name="Glide to volcano",
                         rule=lambda state, player:
                         spargus_to_monk_temple(state, player)
+                        and state.has("Daxter")
                         and state.has_any(("Blaster", "Beam Reflexor", "Vulcan Fury", "Arc Wielder", "Needle Lazer"), player)),
     18: Jak3MissionData(mission_id=18, task_id=27, name="Find satellite in volcano",
                         rule=lambda state, player:
                         spargus_to_monk_temple(state, player)
                         and any_gun(state, player)
-                        and state.has("Dark Invisibility", player),
+                        and state.has_all(("Dark Invisibility", "Daxter"), player),
                         items_granted=["Dark Invisibility"]),
     19: Jak3MissionData(mission_id=19, task_id=28, name="Find oracle in Monk Temple",
                         rule=lambda state, player:
@@ -176,7 +177,8 @@ main_mission_table = {
                         and any_gun(state, player)),
     28: Jak3MissionData(mission_id=28, task_id=38, name="Destroy barrier with missile",
                         rule=lambda state, player:
-                        spargus_to_port(state, player),
+                        spargus_to_port(state, player)
+                        and state.has("Daxter", player),
                         items_granted=["Pass to Industrial Section A"]),
     29: Jak3MissionData(mission_id=29, task_id=39, name="Beat gun course 1",
                         rule=lambda state, player:
@@ -210,7 +212,7 @@ main_mission_table = {
     35: Jak3MissionData(mission_id=35, task_id=45, name="Hijack eco vehicle",
                         rule=lambda state, player:
                         port_to_indb(state, player)
-                        and main_mission_table[26].rule(state, player)),
+                        and state.has("Daxter", player)),
     36: Jak3MissionData(mission_id=36, task_id=46, name="Defend Port from attack",
                         rule=lambda state, player:
                         spargus_to_port(state, player)
@@ -236,7 +238,8 @@ main_mission_table = {
                         and state.has("JET-Board", player)),
     41: Jak3MissionData(mission_id=41, task_id=51, name="Find cypher in eco grid",
                         rule=lambda state, player:
-                        port_to_inda(state, player),
+                        port_to_inda(state, player)
+                        and state.has("Daxter", player),
                         items_granted=["Cypher Glyph"]),
     42: Jak3MissionData(mission_id=42, task_id=52, name="Race for more artifacts",
                         rule=lambda state, player:
@@ -267,18 +270,18 @@ main_mission_table = {
                         rule=lambda state, player:
                         port_to_hq(state, player)
                         and any_gun(state, player)
-                        and state.has("Cypher Glyph", player)),
+                        and state.has_all(("Cypher Glyph", "Daxter"), player)),
     49: Jak3MissionData(mission_id=49, task_id=59, name="Explore war factory",
                         rule=lambda state, player:
                         port_to_hq(state, player)
                         and any_gun(state, player)
-                        and state.has("Cypher Glyph", player)
+                        and state.has_all(("Cypher Glyph", "Daxter"), player)
                         and main_mission_table[48].rule(state, player)),
     50: Jak3MissionData(mission_id=50, task_id=60, name="Beat Cyber Errol boss",
                         rule=lambda state, player:
                         port_to_hq(state, player)
                         and any_gun(state, player)
-                        and state.has("Cypher Glyph", player)
+                        and state.has_all(("Cypher Glyph", "Daxter"), player)
                         and main_mission_table[49].rule(state, player),
                         items_granted=["Light Eco Crystal #4", "Mass Inverter"]),
     # Act 3 (Tomb Baron Fight Complete)

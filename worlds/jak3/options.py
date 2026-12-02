@@ -60,6 +60,17 @@ class MinigameMedalChecks(Toggle):
 
 
 # ============================================================
+# Items
+# ============================================================
+
+class RandomizeDaxter(Toggle):
+    """If enabled, Daxter is shuffled into the item pool and you start the game without him.
+    Without Daxter, you cannot use your gun while driving a vehicle.
+    If disabled, you start the game with Daxter."""
+    display_name = "Randomize Daxter"
+
+
+# ============================================================
 # Orbsanity
 # ============================================================
 
@@ -178,6 +189,7 @@ class Jak3Options(PerGameCommonOptions):
     checks_per_mission: ChecksPerMission
     location_check_mode: LocationCheckMode
     minigame_medal_checks: MinigameMedalChecks
+    randomize_daxter: RandomizeDaxter
     orbsanity: Orbsanity
     orbs_per_bundle: OrbsPerBundle
     randomize_burning_bush_cost: RandomizeBurningBushCost

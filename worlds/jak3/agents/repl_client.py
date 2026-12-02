@@ -202,7 +202,7 @@ class Jak3ReplClient:
             connect_data = await self.reader.read(8192)
             welcome_message = connect_data.decode()
 
-            if "Connected to OpenGOAL" and "nREPL!" in welcome_message:
+            if "Connected to OpenGOAL" in welcome_message and "nREPL!" in welcome_message:
                 logger.debug(welcome_message)
             else:
                 self.log_error(logger,
@@ -230,8 +230,15 @@ class Jak3ReplClient:
                 self.log_error(logger, "Failed to start compilation.")
                 return
 
-            self.log_info(logger, "[4/5] Set cheat mode to off...")
             await asyncio.sleep(0.5)
+            if not await self.send_form("(dotimes (i 1) "
+                                        "(sound-play-by-name "
+                                        "(static-sound-name \"ring-disappear\") "
+                                        "(new-sound-id) 1024 0 0 (sound-group sfx) #t))", print_ok=False):
+                self.log_error(logger, "Failed to play sound.")
+                return
+            self.log_info(logger, "[4/5] Set cheat mode to off...")
+            await asyncio.sleep(1.0)
             if not await self.send_form("(set! *cheat-mode* #f)", print_ok=False):
                 self.log_error(logger, "Failed to disable cheat mode.")
                 return
@@ -374,7 +381,8 @@ class Jak3ReplClient:
                             bbush_cost_other: int = 12,
                             minigame_medal_checks: int = 0,
                             orbsanity: int = 0,
-                            orbs_per_bundle: int = 20) -> bool:
+                            orbs_per_bundle: int = 20,
+                            randomize_daxter: int = 0) -> bool:
         sanitized_name = self.sanitize_file_text(slot_name)
         sanitized_seed = self.sanitize_seed_text(slot_seed)
 
@@ -392,7 +400,8 @@ class Jak3ReplClient:
                                   f":bbush-cost-other {bbush_cost_other}.0 "
                                   f":minigame-medal-checks {minigame_medal_checks} "
                                   f":orbsanity {orbsanity} "
-                                  f":orbs-per-bundle {orbs_per_bundle} ))", print_ok=False)
+                                  f":orbs-per-bundle {orbs_per_bundle} "
+                                  f":randomize-daxter {randomize_daxter} ))", print_ok=False)
         message = (f"Setting options: \n"
                    f"   Slot Name {sanitized_name}, \n"
                    f"   Slot Seed {sanitized_seed}, \n"
@@ -407,7 +416,8 @@ class Jak3ReplClient:
                    f"   BBush Cost Other: {bbush_cost_other}, \n"
                    f"   Minigame Medal Checks: {minigame_medal_checks}, \n"
                    f"   Orbsanity: {orbsanity}, \n"
-                   f"   Orbs Per Bundle: {orbs_per_bundle}... ")
+                   f"   Orbs Per Bundle: {orbs_per_bundle}, \n"
+                   f"   Randomize Daxter: {randomize_daxter}... ")
         if ok:
             logger.debug(message + "Sent!")
         else:

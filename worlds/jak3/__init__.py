@@ -10,7 +10,7 @@ from . import options
 from .game_id import jak3_name, jak3_max
 from .items import (item_table, ITEM_ID_KEY_START, ITEM_ID_KEY_END, ITEM_ID_FILLER_START, ITEM_ID_FILLER_END,
                     TRAP_ID_START, TRAP_ID_END, SECRET_ID_START, SECRET_ID_END, ORBSANITY_ID, Jak3ItemData, Jak3Item,
-                    orb_item_table, orb_bundle_size_to_id)
+                    orb_item_table, orb_bundle_size_to_id, DAXTER_ID)
 from .locs import (mission_locations)
 from .locs.mission_locations import (get_all_mission_locations, get_location_id, get_max_mission_locations,
                                       get_dual_check_mission_locations, main_mission_table, side_mission_table,
@@ -164,6 +164,9 @@ It adds new weapons, devices and playable areas.
         elif item in orb_bundle_size_to_id.values():
             # Orb Bundle — count is determined dynamically in create_items(), not here
             data.append((1, ItemClass.progression | ItemClass.useful, 0))
+        elif item == DAXTER_ID:
+            # Daxter (sidekick) — key item, only placed when randomize_daxter is on
+            data.append((1, ItemClass.progression | ItemClass.useful, 0))
         else:
             # If we try to make items with ID's outside defined ranges, something has gone wrong
             raise KeyError(f"Tried to fill item pool with unknown ID {item}. Valid ranges: "
@@ -183,6 +186,8 @@ It adds new weapons, devices and playable areas.
             if TRAP_ID_START <= item_id <= TRAP_ID_END:
                 continue
             if item_id in orb_bundle_size_to_id.values():
+                continue
+            if item_id == DAXTER_ID and not self.options.randomize_daxter:
                 continue
 
             data = self.item_data_helper(item_id)
@@ -422,6 +427,7 @@ It adds new weapons, devices and playable areas.
             "minigame_medal_checks",
             "orbsanity",
             "orbs_per_bundle",
+            "randomize_daxter",
         )
         options_dict["orb_bundle_count"] = self._num_bundles()
         return options_dict
