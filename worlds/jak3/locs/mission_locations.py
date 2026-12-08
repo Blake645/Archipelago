@@ -120,7 +120,7 @@ main_mission_table = {
     17: Jak3MissionData(mission_id=17, task_id=26, name="Glide to volcano",
                         rule=lambda state, player:
                         spargus_to_monk_temple(state, player)
-                        and state.has("Daxter")
+                        and state.has("Daxter", player)
                         and state.has_any(("Blaster", "Beam Reflexor", "Vulcan Fury", "Arc Wielder", "Needle Lazer"), player)),
     18: Jak3MissionData(mission_id=18, task_id=27, name="Find satellite in volcano",
                         rule=lambda state, player:

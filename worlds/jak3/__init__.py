@@ -197,6 +197,10 @@ It adds new weapons, devices and playable areas.
                     for _ in range(count)]
                 items_made += count
 
+        # Daxter not randomized: start with him, so rules that need "Daxter" are always met.
+        if not self.options.randomize_daxter:
+            self.multiworld.push_precollected(self.create_item("Daxter"))
+
         if self.options.orbsanity:
             num_bundles = self._num_bundles()
             self.multiworld.itempool += [
