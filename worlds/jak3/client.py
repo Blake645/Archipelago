@@ -33,7 +33,7 @@ from .agents.memory_reader import Jak3MemoryReader, autopsy
 from .agents.repl_client import Jak3ReplClient
 from . import Jak3World
 from .options import CompletionCondition
-from .items import item_table, ITEM_ID_FILLER_START, ITEM_ID_FILLER_END, TRAP_ID_START, TRAP_ID_END, SECRET_ID_START, SECRET_ID_END
+from .items import item_table, ITEM_ID_FILLER_START, ITEM_ID_FILLER_END, TRAP_ID_START, TRAP_ID_END, SECRET_ID_START, SECRET_ID_END, is_trap_id
 from .locs.mission_locations import main_mission_table, side_mission_table
 
 # Load Universal Tracker
@@ -276,7 +276,7 @@ class Jak3Context(CommonContext):
 
             def is_filler_or_trap(item_id: int) -> bool:
                 return (ITEM_ID_FILLER_START <= item_id <= ITEM_ID_FILLER_END) or (
-                        TRAP_ID_START <= item_id <= TRAP_ID_END) or (
+                        is_trap_id(item_id)) or (
                         SECRET_ID_START <= item_id <= SECRET_ID_END)
 
             if self.slot_concerns_self(recipient):

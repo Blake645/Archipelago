@@ -23,10 +23,15 @@ ITEM_ID_KEY_END = 55
 ITEM_ID_FILLER_START = 56  # Filler items start at 56
 ITEM_ID_FILLER_END = 63  # Standard filler items end at 63
 TRAP_ID_START = 64  # Trap items start at 64
-TRAP_ID_END = 80  # Trap items end at 80
-SECRET_ID_START = 81  # Archipelago secret unlocks start at 81
-SECRET_ID_END = 113  # Archipelago secret unlocks end at 113
-ORBSANITY_ID = 114
+TRAP_ID_END = 87  # Trap items end at 87
+SECRET_ID_START = 88  # Archipelago secret unlocks start at 88
+SECRET_ID_END = 120  # Archipelago secret unlocks end at 120
+ORBSANITY_ID = 121
+
+
+def is_trap_id(item_id: int) -> bool:
+    return TRAP_ID_START <= item_id <= TRAP_ID_END
+
 
 # Orbs are generic and interchangeable.
 # Only one of these variants is ever actually placed in the pool,
@@ -51,6 +56,9 @@ orb_bundle_size_to_id = {
 }
 
 # Guard against future ID-range collisions
+assert TRAP_ID_END < SECRET_ID_START, (
+    f"TRAP_ID_END ({TRAP_ID_END}) must be less than SECRET_ID_START ({SECRET_ID_START})."
+)
 assert SECRET_ID_END < ORBSANITY_ID, (
     f"SECRET_ID_END ({SECRET_ID_END}) must be less than ORBSANITY_ID ({ORBSANITY_ID}) "
     f"to avoid ID collisions with orb bundle items."
@@ -60,7 +68,7 @@ assert max(orb_bundle_size_to_id.values()) not in range(ITEM_ID_KEY_START, SECRE
 )
 
 # Optional items (only placed in the pool when their option is enabled).
-DAXTER_ID = 125  # randomize_daxter
+DAXTER_ID = 132  # randomize_daxter
 
 assert DAXTER_ID not in orb_bundle_size_to_id.values(), (
     "DAXTER_ID collides with an orbsanity item ID."
@@ -153,7 +161,7 @@ item_table = {
     62: Jak3ItemData(item_id=62, name="Peacemaker Ammo", symbol="ammo-dark"),
     63: Jak3ItemData(item_id=63, name="Skull Gems", symbol="gem"),
 
-    # ========== TRAP ITEMS (IDs 64-80) ==========
+    # ========== TRAP ITEMS (IDs 64-87) ==========
     # Jak 1 Traps, Reimagined for Jak 2 and 3 (IDs 64-74)
     64: Jak3ItemData(item_id=64, name="Trip Trap", symbol="trip"),
     65: Jak3ItemData(item_id=65, name="Slip Trap", symbol="ice-physics"),
@@ -171,45 +179,55 @@ item_table = {
     75: Jak3ItemData(item_id=75, name="Ammo Trap", symbol="russian-roulette"),
     76: Jak3ItemData(item_id=76, name="Dark Trap", symbol="anger-issues"),
     77: Jak3ItemData(item_id=77, name="No Light Trap", symbol="no-light-eco"),
-    78: Jak3ItemData (item_id=78,name= "Reverse Trap", symbol="turn-right-to-go-left"),
+    78: Jak3ItemData(item_id=78, name="Reverse Trap", symbol="turn-right-to-go-left"),
     79: Jak3ItemData(item_id=79, name="Hero Trap", symbol="hardcore"),
     80: Jak3ItemData(item_id=80, name="Despair Trap", symbol="emotional-damage"),
 
-    # ========== ARCHIPELAGO SECRETS (IDs 81-113) ==========
-    81: Jak3ItemData(item_id=81, name="Secret - Increased Red Ammo Capacity", symbol="secret-gun-ammo-red"),
-    82: Jak3ItemData(item_id=82, name="Secret - Increased Yellow Ammo Capacity", symbol="secret-gun-ammo-yellow"),
-    83: Jak3ItemData(item_id=83, name="Secret - Increased Blue Ammo Capacity", symbol="secret-gun-ammo-blue"),
-    84: Jak3ItemData(item_id=84, name="Secret - Increased Dark Ammo Capacity", symbol="secret-gun-ammo-dark"),
-    85: Jak3ItemData(item_id=85, name="Secret - Blaster Damage Upgrade", symbol="secret-gun-yellow-1"),
-    86: Jak3ItemData(item_id=86, name="Secret - Scatter Gun Rate-of-Fire Upgrade", symbol="secret-gun-red-1"),
-    87: Jak3ItemData(item_id=87, name="Secret - Vulcan Fury Damage Upgrade", symbol="secret-gun-blue-1"),
-    88: Jak3ItemData(item_id=88, name="Secret - Peace Maker Increased Radius", symbol="secret-gun-dark-1"),
-    89: Jak3ItemData(item_id=89, name="Secret - Reflexor Increased Deflections", symbol="secret-gun-yellow-2"),
-    90: Jak3ItemData(item_id=90, name="Secret - Concussor Damage Upgrade", symbol="secret-gun-red-2"),
-    91: Jak3ItemData(item_id=91, name="Secret - Arc Wielder Robot Shock", symbol="secret-gun-blue-2"),
-    92: Jak3ItemData(item_id=92, name="Secret - Mass Inverter Duration Upgrade", symbol="secret-gun-dark-2"),
-    93: Jak3ItemData(item_id=93, name="Secret - Gyro Burster Duration Upgrade", symbol="secret-gun-yellow-3"),
-    94: Jak3ItemData(item_id=94, name="Secret - Plasmite RPG Ammo Efficiency", symbol="secret-gun-red-3"),
-    95: Jak3ItemData(item_id=95, name="Secret - Needle Lazer Ammo Efficiency", symbol="secret-gun-blue-3"),
-    96: Jak3ItemData(item_id=96, name="Secret - Super Nova Ammo Efficiency", symbol="secret-gun-dark-3"),
-    97: Jak3ItemData(item_id=97, name="Secret - Upgrade Vehicle Toughness", symbol="secret-vehicle-hit-points"),
-    98: Jak3ItemData(item_id=98, name="Secret - Unlimited Vehicle Turbos", symbol="secret-unlimited-turbos"),
-    99: Jak3ItemData(item_id=99, name="Secret - Toggle Jak's Goatee", symbol="secret-toggle-beard"),
-    100: Jak3ItemData(item_id=100, name="Secret - Big Head Mode", symbol="secret-big-head"),
-    101: Jak3ItemData(item_id=101, name="Secret - Small Head Mode", symbol="secret-little-head"),
-    102: Jak3ItemData(item_id=102, name="Secret - Kleiver's Diaper", symbol="secret-kleever-diaper"),
-    103: Jak3ItemData(item_id=103, name="Secret - Bad Weather", symbol="secret-bad-weather"),
-    104: Jak3ItemData(item_id=104, name="Secret - Mirror World", symbol="secret-hflip-screen"),
-    105: Jak3ItemData(item_id=105, name="Secret - Fast Movies", symbol="secret-fast-movie"),
-    106: Jak3ItemData(item_id=106, name="Secret - Slow Movies", symbol="secret-slow-movie"),
-    107: Jak3ItemData(item_id=107, name="Secret - Turbo JetBoard in Desert", symbol="secret-board-fast"),
-    108: Jak3ItemData(item_id=108, name="Secret - Dark Jak Homing Attacks", symbol="secret-darkjak-tracking"),
-    109: Jak3ItemData(item_id=109, name="Secret - Dark Jak Invisibility on Triangle Button",
+    # Jak 3 Traps (IDs 81-87)
+    81: Jak3ItemData(item_id=81, name="Traffic Trap", symbol="rush-hour"),
+    82: Jak3ItemData(item_id=82, name="Explode Trap", symbol="kaboom"),
+    83: Jak3ItemData(item_id=83, name="Nitro Trap", symbol="nos"),
+    84: Jak3ItemData(item_id=84, name="Launch Trap", symbol="yeet"),
+    85: Jak3ItemData(item_id=85, name="Time Trap", symbol="time-warp"),
+    86: Jak3ItemData(item_id=86, name="Australia Trap", symbol="australia"),
+    87: Jak3ItemData(item_id=87, name="Input Lag Trap", symbol="lag-spike"),
+
+    # ========== ARCHIPELAGO SECRETS (IDs 88-120) ==========
+    88: Jak3ItemData(item_id=88, name="Secret - Increased Red Ammo Capacity", symbol="secret-gun-ammo-red"),
+    89: Jak3ItemData(item_id=89, name="Secret - Increased Yellow Ammo Capacity", symbol="secret-gun-ammo-yellow"),
+    90: Jak3ItemData(item_id=90, name="Secret - Increased Blue Ammo Capacity", symbol="secret-gun-ammo-blue"),
+    91: Jak3ItemData(item_id=91, name="Secret - Increased Dark Ammo Capacity", symbol="secret-gun-ammo-dark"),
+    92: Jak3ItemData(item_id=92, name="Secret - Blaster Damage Upgrade", symbol="secret-gun-yellow-1"),
+    93: Jak3ItemData(item_id=93, name="Secret - Scatter Gun Rate-of-Fire Upgrade", symbol="secret-gun-red-1"),
+    94: Jak3ItemData(item_id=94, name="Secret - Vulcan Fury Damage Upgrade", symbol="secret-gun-blue-1"),
+    95: Jak3ItemData(item_id=95, name="Secret - Peace Maker Increased Radius", symbol="secret-gun-dark-1"),
+    96: Jak3ItemData(item_id=96, name="Secret - Reflexor Increased Deflections", symbol="secret-gun-yellow-2"),
+    97: Jak3ItemData(item_id=97, name="Secret - Concussor Damage Upgrade", symbol="secret-gun-red-2"),
+    98: Jak3ItemData(item_id=98, name="Secret - Arc Wielder Robot Shock", symbol="secret-gun-blue-2"),
+    99: Jak3ItemData(item_id=99, name="Secret - Mass Inverter Duration Upgrade", symbol="secret-gun-dark-2"),
+    100: Jak3ItemData(item_id=100, name="Secret - Gyro Burster Duration Upgrade", symbol="secret-gun-yellow-3"),
+    101: Jak3ItemData(item_id=101, name="Secret - Plasmite RPG Ammo Efficiency", symbol="secret-gun-red-3"),
+    102: Jak3ItemData(item_id=102, name="Secret - Needle Lazer Ammo Efficiency", symbol="secret-gun-blue-3"),
+    103: Jak3ItemData(item_id=103, name="Secret - Super Nova Ammo Efficiency", symbol="secret-gun-dark-3"),
+    104: Jak3ItemData(item_id=104, name="Secret - Upgrade Vehicle Toughness", symbol="secret-vehicle-hit-points"),
+    105: Jak3ItemData(item_id=105, name="Secret - Unlimited Vehicle Turbos", symbol="secret-unlimited-turbos"),
+    106: Jak3ItemData(item_id=106, name="Secret - Toggle Jak's Goatee", symbol="secret-toggle-beard"),
+    107: Jak3ItemData(item_id=107, name="Secret - Big Head Mode", symbol="secret-big-head"),
+    108: Jak3ItemData(item_id=108, name="Secret - Small Head Mode", symbol="secret-little-head"),
+    109: Jak3ItemData(item_id=109, name="Secret - Kleiver's Diaper", symbol="secret-kleever-diaper"),
+    110: Jak3ItemData(item_id=110, name="Secret - Bad Weather", symbol="secret-bad-weather"),
+    111: Jak3ItemData(item_id=111, name="Secret - Mirror World", symbol="secret-hflip-screen"),
+    112: Jak3ItemData(item_id=112, name="Secret - Fast Movies", symbol="secret-fast-movie"),
+    113: Jak3ItemData(item_id=113, name="Secret - Slow Movies", symbol="secret-slow-movie"),
+    114: Jak3ItemData(item_id=114, name="Secret - Turbo JetBoard in Desert", symbol="secret-board-fast"),
+    115: Jak3ItemData(item_id=115, name="Secret - Dark Jak Homing Attacks", symbol="secret-darkjak-tracking"),
+    116: Jak3ItemData(item_id=116, name="Secret - Dark Jak Invisibility on Triangle Button",
                       symbol="secret-button-invis"),
-    110: Jak3ItemData(item_id=110, name="Secret - Unlimited Ammo", symbol="secret-endless-ammo"),
-    111: Jak3ItemData(item_id=111, name="Secret - Invulnerability", symbol="secret-invulnerable"),
-    112: Jak3ItemData(item_id=112, name="Secret - Unlimited Dark Jak", symbol="secret-endless-dark"),
-    113: Jak3ItemData(item_id=113, name="Secret - Unlimited Light Jak", symbol="secret-endless-light"),
+    117: Jak3ItemData(item_id=117, name="Secret - Unlimited Ammo", symbol="secret-endless-ammo"),
+    118: Jak3ItemData(item_id=118, name="Secret - Invulnerability", symbol="secret-invulnerable"),
+    119: Jak3ItemData(item_id=119, name="Secret - Unlimited Dark Jak", symbol="secret-endless-dark"),
+    120: Jak3ItemData(item_id=120, name="Secret - Unlimited Light Jak", symbol="secret-endless-light"),
+
     # ========== ORBSANITY (IDs ORBSANITY_ID..ORBSANITY_ID+10) ==========
     **{
         orb_bundle_size_to_id[size]: Jak3ItemData(item_id=orb_bundle_size_to_id[size], name=name, symbol="orb-bundle")

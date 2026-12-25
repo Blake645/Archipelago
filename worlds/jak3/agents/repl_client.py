@@ -15,7 +15,7 @@ from asyncio import StreamReader, StreamWriter, Lock
 
 from NetUtils import NetworkItem
 from Utils import user_path
-from ..items import item_table, Jak3ItemData, TRAP_ID_START, TRAP_ID_END, ITEM_ID_FILLER_START, ITEM_ID_FILLER_END
+from ..items import item_table, Jak3ItemData, TRAP_ID_START, TRAP_ID_END, ITEM_ID_FILLER_START, ITEM_ID_FILLER_END, is_trap_id
 from ..game_id import jak3_gk, jak3_goalc
 
 logger = logging.getLogger("Jak3ReplClient")
@@ -326,7 +326,7 @@ class Jak3ReplClient:
         item_symbol: str = item_data.symbol
 
 
-        if TRAP_ID_START <= item <= TRAP_ID_END:
+        if is_trap_id(item):
             ok = await self.send_form(f"(ap-trap-received! '{item_symbol})", print_ok=False)
             logger.debug(f"Sent trap {item_name}!")
             return ok  # removed queue_game_text, handled by json_to_game_text now
