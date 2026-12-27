@@ -79,7 +79,7 @@ class Jak3ReplClient:
                  log_info_callback: Callable,
                  memr,
                  ip: str = "127.0.0.1",
-                 port: int = 8181):
+                 port: int = 8183):
         self.ip = ip
         self.port = port
         self.lock = asyncio.Lock()

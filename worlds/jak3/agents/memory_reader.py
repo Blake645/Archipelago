@@ -28,7 +28,7 @@ sizeof_float = 4
 # *****************************************************************************
 # **** This number must match (-> *ap-info-jak3* version) in ap-struct.gc! ****
 # *****************************************************************************
-expected_memory_version = 9
+expected_memory_version = 10
 
 
 @dataclass
@@ -71,6 +71,7 @@ next_orb_bundle_index_offset = offsets.define(sizeof_uint64)
 orb_bundles_checked_offset = offsets.define(sizeof_uint32, 600)
 orbs_spent_offset = offsets.define(sizeof_uint32)
 gems_spent_offset = offsets.define(sizeof_uint32)
+secrets_hinted_offset = offsets.define(sizeof_uint64)  # hint: one bit per secret (id - 1)
 end_marker_offset = offsets.define(sizeof_uint8, 4)
 
 
@@ -154,6 +155,10 @@ class Jak3MemoryReader:
     last_gems_spent: int = 0
     orbs_paid: int = 0
     gems_paid: int = 0
+
+    # hint: secret hints shown in-game (one bit per secret id - 1)
+    secrets_hinted: int = 0
+    inform_hinted_secret: Callable | None = None
 
     inform_checked_location: Callable
     inform_finished_game: Callable
@@ -452,6 +457,14 @@ class Jak3MemoryReader:
             if gems_spent > self.last_gems_spent:
                 self.gems_paid += (gems_spent - self.last_gems_spent)
                 self.last_gems_spent = gems_spent
+
+            # hint: secrets whose in-game hint has been shown -> send them to the client's Hints tab.
+            hinted = self.read_goal_address(secrets_hinted_offset, sizeof_uint64)
+            new_bits = hinted & ~self.secrets_hinted
+            if new_bits and self.inform_hinted_secret:
+                new_locs = [50100 + i for i in range(33) if new_bits & (1 << i)]
+                if self.inform_hinted_secret(new_locs):
+                    self.secrets_hinted = hinted
 
         except (ProcessNotFoundError, ProcessIDNotExistsError, ClosedProcess):
             msg = (f"Error reading game memory! (Did the game crash?)\n"

@@ -117,6 +117,7 @@ class Jak3Context(CommonContext):
                                      self.on_log_warn,
                                      self.on_log_success,
                                      self.on_log_info)
+        self.memr.inform_hinted_secret = self.on_secret_hinted  # hint
         self.repl = Jak3ReplClient(self.on_log_error,
                                    self.on_log_warn,
                                    self.on_log_success,
@@ -337,6 +338,20 @@ class Jak3Context(CommonContext):
 
     def on_gem_spend(self, amount: int):
         create_task_log_exception(self.repl.acknowledge_gem_spend(amount))
+
+    # hint: send hovered (and still unbought) secrets to the Hints tab.
+    def on_secret_hinted(self, location_ids: list[int]) -> bool:
+        # Not connected yet: report "not handled" so the memory reader tries again later.
+        if not self.server or not self.missing_locations:
+            return False
+        to_hint = [loc for loc in location_ids if loc in self.missing_locations]
+        if to_hint:
+            create_task_log_exception(self.send_msgs([{
+                "cmd": "LocationScouts",
+                "locations": to_hint,
+                "create_as_hint": 2,
+            }]))
+        return True
 
     def _markup_panels(self, msg: str, c: str = None):
         color = self.jsontotextparser.color_codes[c] if c else None
@@ -576,7 +591,7 @@ async def run_game(ctx: Jak3Context):
                             os.path.normpath(iso_relative_path)))
 
                     if os.path.exists(iso_path):
-                        goalc_args = [goalc_path, "--game", "jak3", "--proj-path", proj_path, "--iso-path", iso_path]
+                        goalc_args = [goalc_path, "--game", "jak3", "--proj-path", proj_path, "--iso-path", iso_path, "--port", 8183]
                         logger.debug(f"iso_data folder found: {iso_path}")
                         break
                     else:
