@@ -92,9 +92,9 @@ class Jak3ReplClient:
         self.gk_process = None
         self.goalc_process = None
 
-    async def main_tick(self):
+    async def main_tick(self, gk_pid: int, goalc_pid: int):
         if self.initiated_connect:
-            await self.connect()
+            await self.connect(gk_pid, goalc_pid)
             self.initiated_connect = False
 
         # Handle compile wait without blocking the event loop
@@ -113,9 +113,9 @@ class Jak3ReplClient:
 
         if self.connected:
             try:
-                if self.gk_pid is None:
+                if gk_pid is None:
                     raise ProcessNotFoundError()
-                self.gk_process = OpenProcess(pid=self.gk_pid)
+                self.gk_process = OpenProcess(pid=gk_pid)
             except (ProcessNotFoundError, ProcessIDNotExistsError, ClosedProcess):
                 msg = (f"Error reading game memory! (Did the game crash?)\n"
                        f"Please close all open windows and reopen the Jak 3 Client "
@@ -128,9 +128,9 @@ class Jak3ReplClient:
                 self.log_error(logger, msg)
                 self.connected = False
             try:
-                if self.goalc_pid is None:
+                if goalc_pid is None:
                     raise ProcessNotFoundError()
-                self.goalc_process = OpenProcess(pid=self.goalc_pid)
+                self.goalc_process = OpenProcess(pid=goalc_pid)
             except (ProcessNotFoundError, ProcessIDNotExistsError, ClosedProcess):
                 msg = (f"Error sending data to compiler! (Did the compiler crash?)\n"
                        f"Please close all open windows and reopen the Jak 3 Client "
@@ -188,24 +188,24 @@ class Jak3ReplClient:
                 self.log_error(logger, f"Got empty/whitespace-only response for: {form!r}")
                 return False
 
-    async def connect(self):
+    async def connect(self, gk_pid: int, goalc_pid: int):
         try:
-            if self.gk_pid is None:
+            if gk_pid is None:
                 self.log_error(logger, "The Game's process ID has not been assigned.")
                 return
 
-            self.gk_process = OpenProcess(pid=self.gk_pid)
+            self.gk_process = OpenProcess(pid=gk_pid)
             logger.debug("Found the gk process: " + str(self.gk_process.pid))
         except ProcessNotFoundError:
             self.log_error(logger, "Could not find the game process.")
             return
 
         try:
-            if self.goalc_pid is None:
+            if goalc_pid is None:
                 self.log_error(logger, "The Compiler's process ID has not been assigned.")
                 return
 
-            self.goalc_process = OpenProcess(pid=self.goalc_pid)
+            self.goalc_process = OpenProcess(pid=goalc_pid)
             logger.debug("Found the goalc process: " + str(self.goalc_process.pid))
         except ProcessNotFoundError:
             self.log_error(logger, "Could not find the compiler process.")

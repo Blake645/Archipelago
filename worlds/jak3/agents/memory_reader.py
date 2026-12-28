@@ -199,17 +199,17 @@ class Jak3MemoryReader:
         self.gk_pid: int | None = None
         self.gk_process: OpenProcess | None = None
 
-    async def main_tick(self):
+    async def main_tick(self, gk_pid: int):
         if self.initiated_connect:
-            await self.connect()
+            await self.connect(gk_pid)
             self.initiated_connect = False
 
         if self.connected:
             try:
-                if self.gk_pid is None:
+                if gk_pid is None:
                     raise ProcessNotFoundError()
 
-                self.gk_process = OpenProcess(pid=self.gk_pid)
+                self.gk_process = OpenProcess(pid=gk_pid)
             except (ProcessNotFoundError, ProcessIDNotExistsError, ClosedProcess):
                 msg = (f"Error reading game memory! (Did the game crash?)\n"
                        f"Please close all open windows and reopen the Jak 3 Client "
@@ -252,14 +252,14 @@ class Jak3MemoryReader:
                 self.inform_gem_spend(self.gems_paid)
                 self.gems_paid = 0
 
-    async def connect(self):
+    async def connect(self, gk_pid: int):
         try:
-            if self.gk_pid is None:
+            if gk_pid is None:
                 self.log_error(logger, "The Game's process ID has not been assigned.")
                 self.connected = False
                 return
 
-            self.gk_process = OpenProcess(pid=self.gk_pid)
+            self.gk_process = OpenProcess(pid=gk_pid)
             if self.gk_process:
                 logger.debug("Found the gk process: " + str(self.gk_process.pid))
             else:

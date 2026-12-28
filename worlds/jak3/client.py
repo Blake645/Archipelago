@@ -106,6 +106,9 @@ class Jak3Context(CommonContext):
 
     slot_seed: str
 
+    gk_process: subprocess.Popen | None
+    goalc_process: subprocess.Popen | None
+
     def __init__(self, server_address: str | None, password: str | None) -> None:
         self.memr = Jak3MemoryReader(self.on_location_check,
                                      self.on_finish_check,
@@ -123,6 +126,8 @@ class Jak3Context(CommonContext):
                                    self.on_log_success,
                                    self.on_log_info,
                                    self.memr)
+        self.gk_process = None
+        self.goalc_process = None
         super().__init__(server_address, password)
 
     def run_generator(self):
@@ -382,7 +387,10 @@ class Jak3Context(CommonContext):
     async def run_repl_loop(self):
         while True:
             try:
-                await self.repl.main_tick()
+                await self.repl.main_tick(
+                    self.gk_process.pid if self.gk_process else None,
+                    self.goalc_process.pid if self.goalc_process else None
+                )
                 await asyncio.sleep(0.1)
             # This catch re-engages the memr loop, enabling the client to re-connect on losing the process
             except NoSuchProcess:
@@ -391,7 +399,7 @@ class Jak3Context(CommonContext):
     async def run_memr_loop(self):
         while True:
             try:
-                await self.memr.main_tick()
+                await self.memr.main_tick(self.gk_process.pid if self.gk_process else None)
                 await asyncio.sleep(0.1)
             # This catch re-engages the memr loop, enabling the client to re-connect on losing the process
             except NoSuchProcess:
@@ -496,11 +504,8 @@ def find_root_directory(ctx: Jak3Context):
 
 async def run_game(ctx: Jak3Context):
 
-    gk_running = False
-    gk_pid = None
-
-    goalc_running = False
-    goalc_pid = None
+    gk_running = ctx.gk_process is not None and ctx.gk_process.poll() is None
+    goalc_running = ctx.goalc_process is not None and ctx.goalc_process.poll() is None
 
     try:
         auto_detect_root_directory = Jak3World.settings.auto_detect_root_directory
@@ -517,7 +522,7 @@ async def run_game(ctx: Jak3Context):
                 ctx.on_log_error(logger, msg)
                 return
 
-        root_path = os.path.normpath(root_path)
+        root_path = os.path.normpath(root_path) if root_path else ""
         if not os.path.exists(root_path):
             msg = (f"The ArchipelaGOAL root directory does not exist, unable to locate the Game and Compiler.\n"
                    f"Please check your host.yaml file.\n"
@@ -556,18 +561,17 @@ async def run_game(ctx: Jak3Context):
                  "--", "-v", "-boot", "-fakeiso", "-debug"]
 
                 if Utils.is_windows:
-                    gk_process = subprocess.Popen(
+                    ctx.gk_process = subprocess.Popen(
                         gk_args,
                         stdout=log_file,
                         stderr=log_file,
                         creationflags=subprocess.CREATE_NO_WINDOW)
                 else:
-                    gk_process = subprocess.Popen(
+                    ctx.gk_process = subprocess.Popen(
                         gk_args,
                         stdout=log_file,
                         stderr=log_file)
-            gk_pid = gk_process.pid
-            logger.debug(f"Started gk process with PID: {gk_pid}")
+            logger.debug(f"Started gk process with PID: {ctx.gk_process.pid}")
 
         if not goalc_running:
             proj_path = os.path.join(root_path, "data")
@@ -610,7 +614,7 @@ async def run_game(ctx: Jak3Context):
 
             # Directly ripped from jak1 client
             if Utils.is_windows:
-                goalc_process = subprocess.Popen(goalc_args, creationflags=subprocess.CREATE_NEW_CONSOLE)
+                ctx.goalc_process = subprocess.Popen(goalc_args, creationflags=subprocess.CREATE_NEW_CONSOLE)
 
             elif Utils.is_linux:
                 terminal = which('x-terminal-emulator') or which('gnome-terminal') or which('konsole') or which('xterm')
@@ -623,7 +627,7 @@ async def run_game(ctx: Jak3Context):
                     del env["LD_LIBRARY_PATH"]
 
                 if terminal:
-                    goalc_process = subprocess.Popen([terminal, '-e', shlex.join(goalc_args)], env=env)
+                    ctx.goalc_process = subprocess.Popen([terminal, '-e', shlex.join(goalc_args)], env=env)
                 else:
                     msg = (f"Your Linux installation does not have a supported terminal application.\n"
                             f"We support the following options:\n"
@@ -637,10 +641,10 @@ async def run_game(ctx: Jak3Context):
 
             elif Utils.is_macos:
                 terminal = [which('open'), '-W', '-a', 'Terminal.app']
-                goalc_process = subprocess.Popen([*terminal, *goalc_args])
+                ctx.goalc_process = subprocess.Popen([*terminal, *goalc_args])
 
-            goalc_pid = goalc_process.pid
-            logger.debug(f"Started goalc process with PID: {goalc_pid}")
+            if ctx.goalc_process:
+                logger.debug(f"Started goalc process with PID: {ctx.goalc_process.pid}")
 
     except AttributeError as e:
         if " " in e.args[0]:
@@ -660,18 +664,10 @@ async def run_game(ctx: Jak3Context):
         return
 
     # Verify BOTH gk and goalc are ID'd
-    if gk_pid is None or goalc_pid is None:
+    if ctx.gk_process is None or ctx.goalc_process is None:
         ctx.on_log_error(logger, "Could not find the game or compiler processes' IDs.")
         return
 
-    # Pass along the respective IDs to the REPL and Memory Reader
-    ctx.repl.gk_pid = gk_pid
-    ctx.repl.goalc_pid = goalc_pid
-
-    ctx.memr.gk_pid = gk_pid
-
-    logger.debug(f"Assigned gk process ID: {gk_pid}")
-    logger.debug(f"Assigned goalc process ID: {goalc_pid}")
 
     # Finally, autoconnect the memr and repl agents.
     ctx.on_log_info(logger, "This may take a bit... Wait for the game's title sequence before continuing!")
