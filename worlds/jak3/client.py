@@ -591,7 +591,7 @@ async def run_game(ctx: Jak3Context):
                             os.path.normpath(iso_relative_path)))
 
                     if os.path.exists(iso_path):
-                        goalc_args = [goalc_path, "--game", "jak3", "--proj-path", proj_path, "--iso-path", iso_path, "--port", 8183]
+                        goalc_args = [goalc_path, "--game", "jak3", "--proj-path", proj_path, "--iso-path", iso_path]
                         logger.debug(f"iso_data folder found: {iso_path}")
                         break
                     else:

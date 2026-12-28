@@ -79,7 +79,8 @@ class Jak3ReplClient:
                  log_info_callback: Callable,
                  memr,
                  ip: str = "127.0.0.1",
-                 port: int = 8183):
+                 port: int = 8181,
+                 ):
         self.ip = ip
         self.port = port
         self.lock = asyncio.Lock()
@@ -123,7 +124,7 @@ class Jak3ReplClient:
                 self.log_error(logger, msg)
                 self.connected = False
             try:
-                OpenProcess(name=jak3_gk)
+                OpenProcess(name=jak3_goalc)
             except (ProcessNotFoundError, ProcessIDNotExistsError, ClosedProcess):
                 msg = (f"Error sending data to compiler! (Did the compiler crash?)\n"
                        f"Please close all open windows and reopen the Jak 3 Client "
