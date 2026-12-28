@@ -11,8 +11,6 @@ from worlds.jak3.locs.mission_locations import (main_tasks_to_missions, side_tas
                                                   medal_ids_to_medals, secret_ids_to_secrets,
                                                   get_orb_bundle_location_id)
 
-from ..game_id import jak3_gk
-
 logger = logging.getLogger("Jak3MemoryReader")
 
 
@@ -198,6 +196,9 @@ class Jak3MemoryReader:
         self.log_success = log_success_callback
         self.log_info = log_info_callback
 
+        self.gk_pid: int | None = None
+        self.gk_process: OpenProcess | None = None
+
     async def main_tick(self):
         if self.initiated_connect:
             await self.connect()
@@ -205,7 +206,10 @@ class Jak3MemoryReader:
 
         if self.connected:
             try:
-                OpenProcess(name=jak3_gk)
+                if self.gk_pid is None:
+                    raise ProcessNotFoundError()
+
+                self.gk_process = OpenProcess(pid=self.gk_pid)
             except (ProcessNotFoundError, ProcessIDNotExistsError, ClosedProcess):
                 msg = (f"Error reading game memory! (Did the game crash?)\n"
                        f"Please close all open windows and reopen the Jak 3 Client "
@@ -250,12 +254,17 @@ class Jak3MemoryReader:
 
     async def connect(self):
         try:
-            self.gk_process = OpenProcess(name=jak3_gk)
+            if self.gk_pid is None:
+                self.log_error(logger, "The Game's process ID has not been assigned.")
+                self.connected = False
+                return
+
+            self.gk_process = OpenProcess(pid=self.gk_pid)
             if self.gk_process:
                 logger.debug("Found the gk process: " + str(self.gk_process.pid))
             else:
                 return
-        except ProcessNotFoundError:
+        except (ProcessNotFoundError, ProcessIDNotExistsError, ClosedProcess):
             self.log_error(logger, "Could not find the game process.")
             self.connected = False
             return

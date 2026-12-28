@@ -497,18 +497,10 @@ def find_root_directory(ctx: Jak3Context):
 async def run_game(ctx: Jak3Context):
 
     gk_running = False
-    try:
-        OpenProcess(name=jak3_gk)
-        gk_running = True
-    except ProcessNotFoundError:
-        ctx.on_log_warn(logger, "Game not running, attempting to start.")
+    gk_pid = None
 
     goalc_running = False
-    try:
-        OpenProcess(name=jak3_goalc)
-        goalc_running = True
-    except ProcessNotFoundError:
-        ctx.on_log_warn(logger, "Compiler not running, attempting to start.")
+    goalc_pid = None
 
     try:
         auto_detect_root_directory = Jak3World.settings.auto_detect_root_directory
@@ -574,6 +566,8 @@ async def run_game(ctx: Jak3Context):
                         gk_args,
                         stdout=log_file,
                         stderr=log_file)
+            gk_pid = gk_process.pid
+            logger.debug(f"Started gk process with PID: {gk_pid}")
 
         if not goalc_running:
             proj_path = os.path.join(root_path, "data")
@@ -645,6 +639,9 @@ async def run_game(ctx: Jak3Context):
                 terminal = [which('open'), '-W', '-a', 'Terminal.app']
                 goalc_process = subprocess.Popen([*terminal, *goalc_args])
 
+            goalc_pid = goalc_process.pid
+            logger.debug(f"Started goalc process with PID: {goalc_pid}")
+
     except AttributeError as e:
         if " " in e.args[0]:
             ctx.on_log_error(logger, e.args[0])
@@ -662,6 +659,21 @@ async def run_game(ctx: Jak3Context):
         ctx.on_log_error(logger, msg)
         return
 
+    # Verify BOTH gk and goalc are ID'd
+    if gk_pid is None or goalc_pid is None:
+        ctx.on_log_error(logger, "Could not find the game or compiler processes' IDs.")
+        return
+
+    # Pass along the respective IDs to the REPL and Memory Reader
+    ctx.repl.gk_pid = gk_pid
+    ctx.repl.goalc_pid = goalc_pid
+
+    ctx.memr.gk_pid = gk_pid
+
+    logger.debug(f"Assigned gk process ID: {gk_pid}")
+    logger.debug(f"Assigned goalc process ID: {goalc_pid}")
+
+    # Finally, autoconnect the memr and repl agents.
     ctx.on_log_info(logger, "This may take a bit... Wait for the game's title sequence before continuing!")
     await asyncio.sleep(5)
     ctx.repl.initiated_connect = True
