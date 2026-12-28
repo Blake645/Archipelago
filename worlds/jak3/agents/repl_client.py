@@ -397,7 +397,8 @@ class Jak3ReplClient:
                             minigame_medal_checks: int = 0,
                             orbsanity: int = 0,
                             orbs_per_bundle: int = 20,
-                            randomize_daxter: int = 0) -> bool:
+                            randomize_daxter: int = 0,
+                            orbs_found: int = 0) -> bool:
         sanitized_name = self.sanitize_file_text(slot_name)
         sanitized_seed = self.sanitize_seed_text(slot_seed)
 
@@ -437,6 +438,13 @@ class Jak3ReplClient:
             logger.debug(message + "Sent!")
         else:
             self.log_error(logger, message + "Failed!")
+
+        # restore orb bundle progress (must come after the options so orbs-per-bundle is set)
+        if ok and orbs_found > 0:
+            if await self.send_form(f"(ap-set-orbs-found! {orbs_found})", print_ok=False):
+                logger.debug(f"Restored orb progress: {orbs_found} orbs found.")
+            else:
+                self.log_error(logger, f"Failed to restore orb progress ({orbs_found} orbs)!")
         return ok
 
     async def setup_secret_scouts(self, scouts: list[tuple[int, str, str]]) -> bool:

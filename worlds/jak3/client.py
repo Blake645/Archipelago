@@ -188,6 +188,17 @@ class Jak3Context(CommonContext):
             if not self.repl.received_initial_items and self.repl.initial_item_count < 0:
                 self.repl.initial_item_count = 0
 
+            # Orb bundles already checked on the server -> restore the game's orb counter,
+            # so bundles don't start over at 1 after a game restart.
+            orbs_restore = 0
+            if slot_data.get("orbsanity", 0):
+                bundle_size = slot_data.get("orbs_per_bundle", 20)
+                bundle_count = slot_data.get("orb_bundle_count", 600)
+                bundles_done = [loc - 50200 for loc in self.checked_locations
+                                if 50201 <= loc <= 50200 + bundle_count]
+                if bundles_done and bundle_size > 0:
+                    orbs_restore = max(bundles_done) * bundle_size
+
             create_task_log_exception(
                 self.repl.setup_options(
                     self.auth[:16],
@@ -204,7 +215,8 @@ class Jak3Context(CommonContext):
                     slot_data.get("minigame_medal_checks", 0),
                     slot_data.get("orbsanity", 0),
                     slot_data.get("orbs_per_bundle", 20),
-                    slot_data.get("randomize_daxter", 0)))
+                    slot_data.get("randomize_daxter", 0),
+                    orbs_restore))
 
             # Scout the secrets' AP locations so the secrets menu can show what each one sends.
             # create_as_hint 0 = just look, don't create hints for anyone.
