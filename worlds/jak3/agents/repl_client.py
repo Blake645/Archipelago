@@ -464,6 +464,16 @@ class Jak3ReplClient:
         logger.debug(f"Connection Status {status} sent!")
         return ok
 
+    async def print_status(self):
+        msg = (f"REPL Status:\n"
+               f"   REPL connected: {self.connected}\n"
+               f"   Port: {self.port}\n"
+               f"   Game process ID: {self.gk_process.pid if self.gk_process else None}\n"
+               f"   Compiler process ID: {self.goalc_process.pid if self.goalc_process else None}\n"
+               f"   Initial items processed: {self.processed_initial_items}\n"
+               f"   Items in inbox: {len(self.item_inbox)} (processed {self.inbox_index})")
+        self.log_info(logger, msg)
+
     async def save_data(self):
         with open(user_path("jak3_item_inbox.json"), "w+") as f:
             dump = {
