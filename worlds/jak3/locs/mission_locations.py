@@ -528,10 +528,10 @@ side_mission_table = {
     154: Jak3SideMissionData(mission_id=154, task_id=131, name="Desert Time Trial",
                              rule=lambda state, player:
                              spargus_to_desert(state, player)),
-    155: Jak3SideMissionData(mission_id=155, task_id=132, name="Desert Rally Side Mission",
+    155: Jak3SideMissionData(mission_id=155, task_id=132, name="Wasteland Run Side Mission",
                              rule=lambda state, player:
                              spargus_to_desert(state, player)),
-    156: Jak3SideMissionData(mission_id=156, task_id=133, name="City Port Attack Side Mission",
+    156: Jak3SideMissionData(mission_id=156, task_id=133, name="Port Missile Side Mission",
                              rule=lambda state, player:
                              spargus_to_port(state, player)
                              and main_mission_table[28].rule(state, player)),
@@ -613,9 +613,9 @@ minigame_medal_table = {
     37: Jak3MedalData(medal_id=37, location_id=50037, name="Desert Time Trial - Bronze Medal"),
     38: Jak3MedalData(medal_id=38, location_id=50038, name="Desert Time Trial - Silver Medal"),
     39: Jak3MedalData(medal_id=39, location_id=50039, name="Desert Time Trial - Gold Medal"),
-    40: Jak3MedalData(medal_id=40, location_id=50040, name="Desert Rally Side Mission - Bronze Medal"),
-    41: Jak3MedalData(medal_id=41, location_id=50041, name="Desert Rally Side Mission - Silver Medal"),
-    42: Jak3MedalData(medal_id=42, location_id=50042, name="Desert Rally Side Mission - Gold Medal"),
+    40: Jak3MedalData(medal_id=40, location_id=50040, name="Wasteland Run Side Mission - Bronze Medal"),
+    41: Jak3MedalData(medal_id=41, location_id=50041, name="Wasteland Run Side Mission - Silver Medal"),
+    42: Jak3MedalData(medal_id=42, location_id=50042, name="Wasteland Run Side Mission - Gold Medal"),
 }
 
 secrets_table = {

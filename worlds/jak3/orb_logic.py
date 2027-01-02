@@ -90,7 +90,7 @@ _MEDAL_MINIGAMES = [
     ("Destroy Marauders",               9,  _s(163)),
     ("JET-Board Side Mission (Ind. A)", 18, _s(164)),    # 6 orbs per medal, checked in game
     ("Desert Time Trial",               9,  _s(154)),
-    ("Desert Rally",                    9,  _s(155)),
+    ("Wasteland Run",                   18 ,  _s(155)),
 ]
 for _name, _count, _rule in _MEDAL_MINIGAMES:
     MINIGAME_ORBS.append((_name + " medals", _count, _rule))

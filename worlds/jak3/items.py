@@ -169,7 +169,7 @@ item_table = {
     67: Jak3ItemData(item_id=67, name="Camera Trap", symbol="caught-in-4k"),
     68: Jak3ItemData(item_id=68, name="Darkness Trap", symbol="daredevil"),
     69: Jak3ItemData(item_id=69, name="Earthquake Trap", symbol="caseoh"),
-    70: Jak3ItemData(item_id=70, name="Teleport Trap", symbol="instant-transmission"),
+    70: Jak3ItemData(item_id=70, name="Restart Trap", symbol="restart"),
     71: Jak3ItemData(item_id=71, name="Pacifism Trap", symbol="personal-bubble"),
     72: Jak3ItemData(item_id=72, name="Health Trap", symbol="hit-by-bus"),
     73: Jak3ItemData(item_id=73, name="Ledge Trap", symbol="rivals-of-aether"),
